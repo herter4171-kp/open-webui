@@ -154,6 +154,18 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends zstd; \
     fi && rm -rf /var/lib/apt/lists/*
 
+###############################################################################
+# For Jama cert drama
+RUN apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Jama omits this intermediate certificate from its TLS chain.
+ADD --checksum=sha256:1ae9a3eeba5a89627edc2760adea318c9c6375b54d71587ae0450632a2eac6ed --chmod=0644 \
+    https://www.amazontrust.com/repository/Amazon-RSA-2048-M01.pem \
+    /usr/local/share/ca-certificates/amazon-rsa-2048-m01.crt
+RUN update-ca-certificates
+###############################################################################
+
 # install python dependencies
 COPY --chown=$UID:$GID ./backend/requirements*.lock ./
 
