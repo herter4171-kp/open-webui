@@ -101,7 +101,8 @@
 		);
 	}
 
-	$: toolCallCount = tokens.filter((t) => t?.attributes?.type === 'tool_calls').length;
+	$: toolCallTokens = tokens.filter((t) => t?.attributes?.type === 'tool_calls');
+	$: toolCallCount = toolCallTokens.length;
 	$: reasoningCount = tokens.filter((t) => t?.attributes?.type === 'reasoning').length;
 	$: pendingToolTokens = tokens.filter(
 		(t) => t?.attributes?.type === 'tool_calls' && t?.attributes?.status === 'pending'
@@ -121,12 +122,13 @@
 	$: hasRejected = tokens.some(
 		(t) => t?.attributes?.type === 'tool_calls' && t?.attributes?.status === 'rejected'
 	);
-	$: hasError = tokens.some(
-		(t) =>
-			t?.attributes?.type === 'tool_calls' &&
-			(t?.attributes?.status === 'failed' ||
-				(t?.attributes?.done === 'true' && isToolResultError(decode(t?.text ?? ''))))
-	);
+	// The group icon follows the last tool call in display order.
+	$: latestToolCall = toolCallTokens.at(-1);
+	$: latestToolRejected = latestToolCall?.attributes?.status === 'rejected';
+	$: latestToolError =
+		latestToolCall?.attributes?.status === 'failed' ||
+		(latestToolCall?.attributes?.done === 'true' &&
+			isToolResultError(decode(latestToolCall?.text ?? '')));
 
 	$: codeInterpreterCount = tokens.filter((t) => t?.attributes?.type === 'code_interpreter').length;
 
@@ -341,11 +343,11 @@
 					<div>
 						<Spinner className="size-4" />
 					</div>
-				{:else if hasRejected}
+				{:else if latestToolRejected}
 					<div class="text-red-400 dark:text-red-500">
 						<XMark className="size-4" strokeWidth="2.5" />
 					</div>
-				{:else if toolCallCount > 0 && hasError}
+				{:else if toolCallCount > 0 && latestToolError}
 					<div class="text-red-500 dark:text-red-400">
 						<XMark className="size-4" strokeWidth="2.5" />
 					</div>
