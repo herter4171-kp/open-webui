@@ -63,7 +63,6 @@
 	export let closeOnOutsideClick = true;
 	$: if (!show) tab = '';
 	$: hasInternalList = [
-		'tools',
 		'skills',
 		'image',
 		'video',
