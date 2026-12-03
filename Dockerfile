@@ -164,6 +164,9 @@ ADD --checksum=sha256:1ae9a3eeba5a89627edc2760adea318c9c6375b54d71587ae0450632a2
     https://www.amazontrust.com/repository/Amazon-RSA-2048-M01.pem \
     /usr/local/share/ca-certificates/amazon-rsa-2048-m01.crt
 RUN update-ca-certificates
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
+    REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt \
+    AIOHTTP_CLIENT_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ###############################################################################
 
 # install python dependencies
