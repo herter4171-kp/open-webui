@@ -67,7 +67,7 @@ def get_model_filter_ids(model, active_filters):
 
 
 async def resolve_filter_pipeline(request, model: dict, enabled_filter_ids: list = None):
-    if not ENABLE_PLUGINS or is_api_key_request(request) or not ENABLE_FUNCTIONS:
+    if not ENABLE_FUNCTIONS or is_api_key_request(request):
         return [], []
 
     active_filters = await get_filter_context(request).get_active_filters()
@@ -218,7 +218,7 @@ async def process_filter_functions(
     form_data,
     extra_params,
 ):
-    if not ENABLE_PLUGINS or is_api_key_request(request) or not ENABLE_FUNCTIONS:
+    if not ENABLE_FUNCTIONS or is_api_key_request(request):
         return form_data, {}
 
     skip_files = None
